@@ -1,0 +1,25 @@
+操作说明（只需两步）
+====================
+
+1) 把本目录里的 configs/ 和 custom-packages/ 整个覆盖进 tanghuafu/ZWRT-builder 根目录
+   然后提交推送：
+
+     git add configs custom-packages
+     git commit -m "add custom packages (lucky/vantage/rustdesk/openvpn-8894)"
+     git push
+
+   不需要新建任何仓库。
+
+2) 触发编译：
+     gh workflow run build-firmware.yml -R tanghuafu/ZWRT-builder -f target=zte_f7005mv3
+
+编译日志里必须出现这一行才算接上：
+     [OK] Installed zwrt-custom@xxxxxxxx -> package/custom/{openvpn-8894,rustdesk-server,...}
+
+你自己的 lucky / luci-app-lucky / luci-theme-vantage / luci-app-vantage
+放进 custom-packages/ 同级即可（每个目录里要有 Makefile），目录名不能重复。
+
+刷机后：
+  /etc/init.d/rustdesk-server enable && /etc/init.d/rustdesk-server start
+  openvpn-8894 已由 uci-defaults 自动 enable；确认 /etc/openvpn/openvpn-8894.conf 存在
+  openvpn-openssl 自带的 /etc/init.d/openvpn 建议 disable，避免空配置反复起
